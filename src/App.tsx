@@ -6,6 +6,8 @@ import Feed from './pages/Feed'
 import Profile from './pages/Profile'
 import Add from './pages/Add'
 import Settings from './pages/Settings'
+import Entry from './pages/Entry'
+import { useUploadQueue } from './lib/uploadQueue'
 
 function Loading() {
   return (
@@ -19,6 +21,8 @@ function Loading() {
 
 export default function App() {
   const { session, loading } = useAuth()
+  // Keep retrying any meals that were saved while offline.
+  useUploadQueue(session?.user.id)
 
   if (loading) return <Loading />
   if (!session) return <Login />
@@ -32,6 +36,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Feed />} />
           <Route path="/profile/:id" element={<Profile />} />
+          <Route path="/entry/:id" element={<Entry />} />
           <Route path="/add" element={<Add />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />

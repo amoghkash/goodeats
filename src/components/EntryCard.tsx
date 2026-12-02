@@ -1,9 +1,15 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatDistanceToNow } from 'date-fns'
-import { MEAL_EMOJI, MEAL_LABELS, type MealType } from '../lib/types'
+import {
+  MEAL_EMOJI,
+  MEAL_LABELS,
+  type CommentWithAuthor,
+  type MealType,
+} from '../lib/types'
 import PhotoCarousel from './PhotoCarousel'
 import Avatar from './Avatar'
+import Comments from './Comments'
 import { MoreIcon, PencilIcon, TrashIcon } from './icons'
 
 export interface FeedItem {
@@ -19,6 +25,15 @@ export interface FeedItem {
   showAuthor?: boolean
   onDelete?: () => void
   onEditCaption?: (caption: string) => Promise<void>
+  /**
+   * The comment thread. Pass `myId` to show it (with a box to add one);
+   * leave it out to hide comments entirely.
+   */
+  comments?: CommentWithAuthor[]
+  myId?: string
+  onCommentsChanged?: () => void
+  /** Show every comment instead of just the latest few. */
+  commentsExpanded?: boolean
 }
 
 export default function EntryCard(item: FeedItem) {
@@ -157,6 +172,16 @@ export default function EntryCard(item: FeedItem) {
             {item.caption}
           </p>
         )
+      )}
+
+      {item.myId && (
+        <Comments
+          entryId={item.id}
+          comments={item.comments ?? []}
+          myId={item.myId}
+          onChanged={() => item.onCommentsChanged?.()}
+          startExpanded={item.commentsExpanded}
+        />
       )}
     </article>
   )

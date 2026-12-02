@@ -50,3 +50,31 @@ export interface Note {
   created_at: string
   read_at: string | null
 }
+
+/**
+ * The meal you're most likely logging right now, so the Add screen starts on
+ * the right one: breakfast 4–11am, lunch 11am–4pm, dinner 4–10pm, and a snack
+ * late at night.
+ */
+export function mealTypeForTime(date = new Date()): MealType {
+  const h = date.getHours()
+  if (h >= 4 && h < 11) return 'breakfast'
+  if (h >= 11 && h < 16) return 'lunch'
+  if (h >= 16 && h < 22) return 'dinner'
+  return 'snack'
+}
+
+/** Longest comment you can leave (matches the DB check). */
+export const COMMENT_MAX_LENGTH = 500
+
+export interface Comment {
+  id: string
+  entry_id: string
+  user_id: string
+  body: string
+  created_at: string
+}
+
+export interface CommentWithAuthor extends Comment {
+  authorName: string
+}

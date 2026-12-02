@@ -11,12 +11,18 @@ import {
 import EntryCard from '../components/EntryCard'
 import PageHeader from '../components/PageHeader'
 import NotesStrip from '../components/NotesStrip'
+import StreakCard from '../components/StreakCard'
+import PendingUploads from '../components/PendingUploads'
+import { useComments } from '../lib/comments'
 
 export default function Feed() {
   const { session } = useAuth()
   const myId = session?.user.id
   const [entries, setEntries] = useState<EnrichedEntry[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const { byEntry: comments, reload: reloadComments } = useComments(
+    entries?.map((e) => e.id) ?? [],
+  )
 
   const load = useCallback(async () => {
     try {
@@ -70,6 +76,8 @@ export default function Feed() {
       </PageHeader>
 
       <NotesStrip />
+      <StreakCard />
+      <PendingUploads />
 
       {error && (
         <p className="px-4 py-6 text-center text-sm text-red-400">{error}</p>
@@ -131,6 +139,9 @@ export default function Feed() {
                   : undefined
               }
               onDelete={e.userId === myId ? () => handleDelete(e) : undefined}
+              myId={myId}
+              comments={comments.get(e.id)}
+              onCommentsChanged={reloadComments}
             />
           ))}
         </div>

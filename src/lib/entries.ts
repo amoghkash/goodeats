@@ -21,24 +21,42 @@ export async function fetchProfiles(): Promise<Profile[]> {
   return (data ?? []) as Profile[]
 }
 
+const ENTRY_COLUMNS = 'id, user_id, photo_paths, caption, meal_type, created_at'
+
 /** Fetch entries (optionally just one user's), newest first, with signed photo URLs. */
 export async function fetchEntries(userId?: string): Promise<EnrichedEntry[]> {
-  let query = supabase
-    .from('entries')
-    .select('id, user_id, photo_paths, caption, meal_type, created_at')
+  let query = supabase.from('entries').select(ENTRY_COLUMNS)
   if (userId) query = query.eq('user_id', userId)
-
-  const [{ data: profiles }, { data: entries, error }] = await Promise.all([
-    supabase.from('profiles').select('id, display_name'),
+  const [profiles, { data, error }] = await Promise.all([
+    fetchProfiles(),
     query.order('created_at', { ascending: false }),
   ])
   if (error) throw error
+  return enrich((data ?? []) as Entry[], profiles)
+}
 
-  const names = new Map<string, string>(
-    (profiles ?? ([] as Profile[])).map((p) => [p.id, p.display_name]),
-  )
-  const rows = (entries ?? []) as Entry[]
+/** Fetch a single post (e.g. when opening one from a notification). */
+export async function fetchEntry(id: string): Promise<EnrichedEntry | null> {
+  const { data, error } = await supabase
+    .from('entries')
+    .select(ENTRY_COLUMNS)
+    .eq('id', id)
+    .maybeSingle()
+  if (error) throw error
+  if (!data) return null
+  const [entry] = await enrich([data as Entry], await fetchProfiles())
+  return entry
+}
+
+/** Attach author names and signed photo URLs to raw entry rows. */
+async function enrich(
+  rows: Entry[],
+  profiles: Profile[],
+): Promise<EnrichedEntry[]> {
   if (rows.length === 0) return []
+  const names = new Map<string, string>(
+    profiles.map((p) => [p.id, p.display_name]),
+  )
 
   // Batch-sign every photo path across all entries (valid for 1 hour).
   const allPaths = rows.flatMap((r) => r.photo_paths)

@@ -1,16 +1,17 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PHOTO_BUCKET, supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import Camera from '../components/Camera'
 import PageHeader from '../components/PageHeader'
 import { CameraIcon, CloseIcon, GalleryIcon } from '../components/icons'
 import { compressImages } from '../lib/images'
+import { submitPost } from '../lib/uploadQueue'
 import {
   MAX_PHOTOS,
   MEAL_EMOJI,
   MEAL_LABELS,
   MEAL_TYPES,
+  mealTypeForTime,
   type MealType,
 } from '../lib/types'
 
@@ -26,7 +27,7 @@ export default function Add() {
 
   const [shots, setShots] = useState<Shot[]>([])
   const [cameraOpen, setCameraOpen] = useState(false)
-  const [mealType, setMealType] = useState<MealType>('lunch')
+  const [mealType, setMealType] = useState<MealType>(() => mealTypeForTime())
   const [caption, setCaption] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -73,37 +74,26 @@ export default function Add() {
     setError(null)
 
     const userId = session.user.id
-    const paths: string[] = []
-
-    for (const shot of shots) {
-      const path = `${userId}/${crypto.randomUUID()}.jpg`
-      const { error: uploadError } = await supabase.storage
-        .from(PHOTO_BUCKET)
-        .upload(path, shot.file, { contentType: 'image/jpeg', upsert: false })
-      if (uploadError) {
-        if (paths.length) await supabase.storage.from(PHOTO_BUCKET).remove(paths)
-        setBusy(false)
-        setError(uploadError.message)
-        return
-      }
-      paths.push(path)
-    }
-
-    const { error: insertError } = await supabase.from('entries').insert({
-      user_id: userId,
-      photo_paths: paths,
-      caption: caption.trim() || null,
-      meal_type: mealType,
-    })
-
-    if (insertError) {
-      await supabase.storage.from(PHOTO_BUCKET).remove(paths)
+    try {
+      // Saved on the device first, so a dropped connection can't lose it;
+      // if we're offline it shows as "waiting to upload" on the feed.
+      await submitPost({
+        id: crypto.randomUUID(),
+        userId,
+        mealType,
+        caption: caption.trim() || null,
+        createdAt: new Date().toISOString(),
+        photos: shots.map((shot) => ({
+          path: `${userId}/${crypto.randomUUID()}.jpg`,
+          blob: shot.file,
+        })),
+      })
+      navigate('/')
+    } catch (e) {
       setBusy(false)
-      setError(insertError.message)
-      return
+      const message = (e as { message?: unknown } | null)?.message
+      setError(typeof message === 'string' ? message : 'Could not post.')
     }
-
-    navigate('/')
   }
 
   const canAddMore = shots.length < MAX_PHOTOS

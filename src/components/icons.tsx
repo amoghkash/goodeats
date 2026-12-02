@@ -146,3 +146,49 @@ export function StackIcon(props: IconProps) {
     </svg>
   )
 }
+
+export function CommentIcon(props: IconProps) {
+  return (
+    <Svg strokeWidth={1.9} {...props}>
+      <path d="M20.5 11.6a8.4 8.4 0 0 1-12.2 7.5L3.5 20.5l1.4-4.6A8.4 8.4 0 1 1 20.5 11.6Z" />
+    </Svg>
+  )
+}
+
+export function SendIcon(props: IconProps) {
+  return (
+    <Svg strokeWidth={2} {...props}>
+      <path d="M22 2 11 13" />
+      <path d="M22 2 15 22l-4-9-9-4 20-7Z" />
+    </Svg>
+  )
+}
+
+export function GridIcon(props: IconProps) {
+  return (
+    <Svg strokeWidth={1.9} {...props}>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    </Svg>
+  )
+}
+
+export function CalendarIcon(props: IconProps) {
+  return (
+    <Svg strokeWidth={1.9} {...props}>
+      <rect x="3" y="4.5" width="18" height="17" rx="2.5" />
+      <path d="M3 10h18M8 2.5v4M16 2.5v4" />
+    </Svg>
+  )
+}
+
+export function CloudUploadIcon(props: IconProps) {
+  return (
+    <Svg strokeWidth={1.9} {...props}>
+      <path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9" />
+      <path d="M12 21v-8M8.5 16 12 12.5l3.5 3.5" />
+    </Svg>
+  )
+}

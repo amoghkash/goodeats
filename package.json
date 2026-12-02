@@ -16,7 +16,7 @@
     "sb:stop": "supabase stop",
     "db:push": "supabase db push",
     "db:new": "supabase migration new",
-    "functions:deploy": "supabase functions deploy notify-on-entry && supabase functions deploy daily-reminder && supabase functions deploy notify-on-note"
+    "functions:deploy": "supabase functions deploy notify-on-entry && supabase functions deploy daily-reminder && supabase functions deploy notify-on-note && supabase functions deploy notify-on-comment"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",
