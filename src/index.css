@@ -81,11 +81,25 @@ body {
   color: transparent;
 }
 
-/* Frosted bar used by headers and the bottom nav. */
+/* Frosted bar used by headers and the bottom nav.
+   The blur lives on a ::before layer *behind* the content rather than on the
+   element itself: WebKit (iOS Safari) blurs gradient text (`text-brand`,
+   which uses background-clip: text) when it's inside an element with
+   backdrop-filter, which made the GoodEats logo fuzzy. The element must be
+   positioned (sticky / relative / absolute) for the layer to fill it. */
 @utility glass {
-  background-color: rgb(15 13 11 / 0.78);
-  -webkit-backdrop-filter: saturate(160%) blur(18px);
-  backdrop-filter: saturate(160%) blur(18px);
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-color: rgb(15 13 11 / 0.78);
+    -webkit-backdrop-filter: saturate(160%) blur(18px);
+    backdrop-filter: saturate(160%) blur(18px);
+  }
 }
 
 /* Respect the iPhone notch / home indicator safe areas */

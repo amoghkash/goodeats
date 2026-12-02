@@ -10,7 +10,7 @@ function tone(active: boolean) {
 
 export default function BottomNav() {
   return (
-    <nav className="glass bottom-nav flex shrink-0 items-center border-t border-line px-6">
+    <nav className="glass bottom-nav relative flex shrink-0 items-center border-t border-line px-6">
       <NavLink to="/" end className={linkBase}>
         {({ isActive }) => (
           <>
