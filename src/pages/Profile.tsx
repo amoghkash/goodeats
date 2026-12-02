@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { format } from 'date-fns'
 import { supabase } from '../lib/supabase'
@@ -125,7 +131,18 @@ export default function Profile() {
         )}
         <div className="mt-5 flex gap-2">
           <Stat value={count} label={count === 1 ? 'Meal' : 'Meals'} />
-          <Stat value={streak > 0 ? `🔥 ${streak}` : 0} label="Day streak" />
+          <Stat
+            value={
+              streak > 0 ? (
+                <>
+                  <span className="animate-flicker">🔥</span> {streak}
+                </>
+              ) : (
+                0
+              )
+            }
+            label="Day streak"
+          />
           <Stat value={best} label="Best streak" />
         </div>
       </div>
@@ -264,7 +281,7 @@ export default function Profile() {
   )
 }
 
-function Stat({ value, label }: { value: number | string; label: string }) {
+function Stat({ value, label }: { value: ReactNode; label: string }) {
   return (
     <div className="min-w-[88px] rounded-2xl bg-surface px-3 py-2.5 ring-1 ring-line">
       <p className="font-display text-2xl font-semibold">{value}</p>

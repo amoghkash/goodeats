@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { formatDistanceToNow } from 'date-fns'
 import {
@@ -10,6 +10,7 @@ import {
 import PhotoCarousel from './PhotoCarousel'
 import Avatar from './Avatar'
 import Comments from './Comments'
+import { tiltFor } from '../lib/fun'
 import { MoreIcon, PencilIcon, TrashIcon } from './icons'
 
 export interface FeedItem {
@@ -134,7 +135,10 @@ export default function EntryCard(item: FeedItem) {
 
       <div className="relative">
         <PhotoCarousel urls={item.photoUrls} alt={item.caption ?? 'Meal photo'} />
-        <span className="glass pointer-events-none absolute bottom-3 left-3 rounded-full px-3 py-1 text-xs font-semibold text-white">
+        <span
+          className="sticker animate-pop pointer-events-none absolute bottom-4 left-4 rounded-xl bg-white px-3 py-1 text-[13px] font-bold text-stone-900"
+          style={{ '--tilt': tiltFor(item.id) } as CSSProperties}
+        >
           {MEAL_EMOJI[item.mealType]} {MEAL_LABELS[item.mealType]}
         </span>
       </div>

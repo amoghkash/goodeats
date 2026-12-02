@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../lib/auth'
 import { fetchProfiles } from '../lib/entries'
 import { currentStreak, dayKey, intersect, useLogDays } from '../lib/streaks'
+import { streakMilestone } from '../lib/fun'
 import type { Profile } from '../lib/types'
 import Avatar from './Avatar'
 
@@ -33,6 +34,7 @@ export default function StreakCard() {
   const everyoneDone = loggedToday.every((x) => x.done)
   const waitingOn = loggedToday.filter((x) => !x.done)
 
+  const milestone = streakMilestone(streak)
   let hint: string
   if (streak === 0) {
     hint =
@@ -40,20 +42,26 @@ export default function StreakCard() {
         ? 'Both log a meal today to start a streak'
         : 'Log a meal today to start a streak'
   } else if (everyoneDone) {
-    hint = 'Safe for today 🎉'
+    hint = milestone ?? 'Safe for today 🎉'
   } else {
     const names = waitingOn.map((x) => (x.p.id === myId ? 'you' : x.p.display_name))
     hint = `Waiting on ${names.join(' & ')} today`
   }
 
   return (
-    <section className="animate-rise mx-3 mt-3 flex items-center gap-3 rounded-3xl bg-surface px-4 py-3 ring-1 ring-line">
+    <section
+      className={`animate-rise mx-3 mt-3 flex items-center gap-3 rounded-3xl px-4 py-3 ring-1 ${
+        milestone
+          ? 'bg-linear-to-r from-berry-900/60 to-surface ring-berry-500/40'
+          : 'bg-surface ring-line'
+      }`}
+    >
       <span
         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-2xl ${
           streak > 0 ? 'bg-berry-500/15' : 'bg-raised grayscale'
         }`}
       >
-        🔥
+        <span className={streak > 0 ? 'animate-flicker' : ''}>🔥</span>
       </span>
       <div className="min-w-0 flex-1">
         <p className="font-display text-lg font-semibold leading-tight">

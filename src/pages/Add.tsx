@@ -77,7 +77,7 @@ export default function Add() {
     try {
       // Saved on the device first, so a dropped connection can't lose it;
       // if we're offline it shows as "waiting to upload" on the feed.
-      await submitPost({
+      const result = await submitPost({
         id: crypto.randomUUID(),
         userId,
         mealType,
@@ -88,7 +88,7 @@ export default function Add() {
           blob: shot.file,
         })),
       })
-      navigate('/')
+      navigate('/', { state: { celebrate: result } })
     } catch (e) {
       setBusy(false)
       const message = (e as { message?: unknown } | null)?.message
@@ -222,7 +222,10 @@ export default function Add() {
                       : 'bg-surface text-stone-400 ring-1 ring-line'
                   }`}
                 >
-                  <span className={`text-2xl transition ${active ? 'scale-110' : 'grayscale-[40%]'}`}>
+                  <span
+                    key={active ? 'on' : 'off'}
+                    className={`text-2xl transition ${active ? 'animate-pop' : 'grayscale-[40%]'}`}
+                  >
                     {MEAL_EMOJI[m]}
                   </span>
                   {MEAL_LABELS[m]}

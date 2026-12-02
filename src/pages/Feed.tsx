@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import {
   deleteEntry,
   fetchEntries,
+  fetchProfiles,
   updateCaption,
   type EnrichedEntry,
 } from '../lib/entries'
@@ -13,7 +14,9 @@ import PageHeader from '../components/PageHeader'
 import NotesStrip from '../components/NotesStrip'
 import StreakCard from '../components/StreakCard'
 import PendingUploads from '../components/PendingUploads'
+import Celebration from '../components/Celebration'
 import { useComments } from '../lib/comments'
+import { greeting } from '../lib/fun'
 
 export default function Feed() {
   const { session } = useAuth()
@@ -23,6 +26,29 @@ export default function Feed() {
   const { byEntry: comments, reload: reloadComments } = useComments(
     entries?.map((e) => e.id) ?? [],
   )
+  const [myName, setMyName] = useState<string>()
+
+  // Arriving from the Add screen: throw some food in the air.
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [celebrate] = useState<'posted' | 'queued' | null>(
+    () => (location.state as { celebrate?: 'posted' | 'queued' } | null)?.celebrate ?? null,
+  )
+  const [showCelebration, setShowCelebration] = useState(celebrate !== null)
+  const endCelebration = useCallback(() => setShowCelebration(false), [])
+
+  useEffect(() => {
+    // Clear it so a refresh or back-navigation doesn't celebrate again.
+    if (celebrate) navigate('.', { replace: true, state: null })
+  }, [celebrate, navigate])
+
+  useEffect(() => {
+    if (!myId) return
+    fetchProfiles().then(
+      (ps) => setMyName(ps.find((p) => p.id === myId)?.display_name),
+      () => {},
+    )
+  }, [myId])
 
   const load = useCallback(async () => {
     try {
@@ -70,10 +96,17 @@ export default function Feed() {
   return (
     <div>
       <PageHeader>
-        <h1 className="text-brand font-display text-[26px] font-bold tracking-tight">
+        <h1 className="text-brand font-display text-[24px] font-bold leading-none tracking-tight">
           GoodEats
         </h1>
+        <p className="mt-1 truncate text-[12px] font-medium text-stone-500">
+          {greeting(myName)}
+        </p>
       </PageHeader>
+
+      {showCelebration && celebrate && (
+        <Celebration queued={celebrate === 'queued'} onDone={endCelebration} />
+      )}
 
       <NotesStrip />
       <StreakCard />
